@@ -24,13 +24,16 @@ This is for someone who knows basic HTML and forms and can navigate a terminal. 
 
 ### 00.2 / Your setup
 
-Use a Linux workstation with Bash, Git, curl, Node **24**, npm **11**, a current browser and VS Code. Use two terminals. **A** runs the app. **B** runs checks in the same project folder. Commands without a VM label run locally. Stop at the first unexpected result. Never paste a terminal prompt into the shell.
+Use a Linux workstation with Bash, Git, curl, OpenSSL, Node **24**, npm **11**, a current browser and VS Code. Use two terminals. **A** runs the app. **B** runs checks in the same project folder. Commands without a VM label run locally. Stop at the first unexpected result. Never paste a terminal prompt into the shell.
 
 ~~~bash
 node -v
 npm -v
+openssl version
 code --profile "Code Come Up" --list-extensions --show-versions | grep -Ei 'mamba|kofu'
 ~~~
+
+The third command should print an OpenSSL version. If Bash says `openssl: command not found`, install the `openssl` package with your Linux package manager and run the check again. You’ll use it in step 04.1 to generate two independent secrets on your own machine, even if you skip the VM.
 
 Look for `arthurbernierjr.language-mambascript@2.0.4` and `arthurbernierjr.kofu@2.0.4`. If the profile is missing, create a [VS Code profile](https://code.visualstudio.com/docs/configure/profiles) named **Code Come Up**. Install MambaScript first, then Kofu. For local packages use Extensions → … → Install from VSIX. Reload the window. The editor checks and snippets are optional. You can use the project’s own compiler in any editor. If you skip the profile, use `code .` to open the project in your usual VS Code window.
 
@@ -477,7 +480,7 @@ share {Access}
 
 The form keeps the characters while you type. The component only needs to remember whether it’s showing signup. The login request has no name field because that input leaves the page. Each submitted field needs a `name`; an `id` alone doesn’t put it in FormData.
 
-**Watch this one live.** For a submit event in this version of Kofu, `event.target` is the form. The delegated listener’s `currentTarget` can be the root. Passing that root to FormData broke the first rehearsal. Keep the braces around the small inline state object, too. They disambiguate its boundary from the next method. [Kofu events](https://kofu.codecomeup.com/docs/events/)
+**Watch this one live.** For a submit event in this version of Kofu, `event.target` is the form. The delegated listener’s `currentTarget` can be the root. Passing that root to FormData broke the first rehearsal. Keep the braces around the small inline state object, too. They disambiguate its boundary from the next method. [Read a form on submit in Kofu](https://kofu.codecomeup.com/docs/events/#submit)
 
 ### 02.4 / Make the title editable and the URL visitable
 
@@ -797,18 +800,19 @@ unset PORT NODE_ENV SECRET MONGO_URI POSTGRES_URI SQLITE_FILE KOFU_ORIGIN KOFU_S
 (
   set -eC
   umask 077
+  token_secret=$(openssl rand -hex 32) || exit 1
+  session_key=$(openssl rand -hex 32) || exit 1
   {
     echo 'PORT=4318'
     echo 'KOFU_ORIGIN=http://127.0.0.1:4318'
     echo "SQLITE_FILE=$PWD/rehearsal.sqlite"
-    printf 'SECRET=%s\n' "$(openssl rand -hex 32)"
-    printf 'KOFU_SESSION_KEY=%s\n' "$(openssl rand -hex 32)"
+    printf 'SECRET=%s\n' "$token_secret"
+    printf 'KOFU_SESSION_KEY=%s\n' "$session_key"
   } > .env
-)
-npm start
+) && npm start
 ~~~
 
-An existing `.env` triggers a refusal to overwrite it. If that happens, stop and check privately whether it already belongs to this exercise. Reuse the existing file on subsequent starts. `SECRET` signs the Wardell bearer token. Kofu uses a different key. See [Node’s environment file loader](https://nodejs.org/api/process.html#processloadenvfilepath).
+If OpenSSL fails, the block stops before writing the file or starting the app. An existing `.env` triggers a refusal to overwrite it. If that happens, stop and check privately whether it already belongs to this exercise. On subsequent starts, run only `npm start` to reuse that file. `SECRET` signs the Wardell bearer token. Kofu uses a different key. See [Node’s environment file loader](https://nodejs.org/api/process.html#processloadenvfilepath).
 
 **Terminal B.** Test the process.
 
@@ -898,15 +902,16 @@ Now run this common block **once**. Open a clean shell and repeat 04.4 if you lo
 (
   set -eC
   umask 077
+  token_secret=$(openssl rand -hex 32) || exit 1
+  session_key=$(openssl rand -hex 32) || exit 1
   {
     echo 'PORT=4318'
     printf 'KOFU_ORIGIN=https://%s\n' "${DOMAIN:?missing hostname}"
     printf '%s\n' "${DB_SETTING:?choose one database}"
-    printf 'SECRET=%s\n' "$(openssl rand -hex 32)"
-    printf 'KOFU_SESSION_KEY=%s\n' "$(openssl rand -hex 32)"
+    printf 'SECRET=%s\n' "$token_secret"
+    printf 'KOFU_SESSION_KEY=%s\n' "$session_key"
   } > .env
-)
-unset DB_SETTING
+) && unset DB_SETTING
 ~~~
 
 If any line fails, stop before startup. Verify that the file contains five settings without showing their contents. Re-running the previous block cannot overwrite an existing file.
