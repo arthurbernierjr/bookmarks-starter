@@ -1,0 +1,24 @@
+{
+  "name": "bookmarks",
+  "version": "2.0.4",
+  "private": true,
+  "engines": {
+    "node": ">=22.15"
+  },
+  "scripts": {
+    "dev": "wardell dev",
+    "start": "wardell start",
+    "routes": "wardell routes",
+    "check": "wardell check",
+    "seed": "wardell seed",
+    "test": "wardell test",
+    "build": "wardell build",
+    "pretest": "wardell build"
+  },
+  "dependencies": {
+    "@codecomeup/kofu": "2.0.4",
+    "@codecomeup/wardell": "2.0.4",
+    "express": "^5.3.0",
+    "mambascript": "2.0.4"
+  }
+}

@@ -1,0 +1,21 @@
+node_modules/
+.wardell/
+.env
+.env.*
+*.log
+*.tgz
+*.db
+*.db-*
+*.sqlite
+*.sqlite-*
+*.sqlite3
+*.sqlite3-*
+coverage/
+
+# Keep editor history, private keys and local deployment data out of Git.
+.vscode/
+.history/
+*.pem
+*.key
+*.tar.gz
+.DS_Store
